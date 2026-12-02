@@ -8,7 +8,7 @@ variable "source_rg_name" {
 variable "source_location" {
   description = "The region of the source resource group"
   type        = string
-  default     = "eastus2"
+  default     = "westus2"
 }
 
 variable "target_rg_name" {
@@ -20,7 +20,7 @@ variable "target_rg_name" {
 variable "target_location" {
   description = "The region of the target resource group"
   type        = string
-  default     = "westus2"
+  default     = "centralus"
 }
 
 ### Virtual Network ###
@@ -190,6 +190,10 @@ variable "rsv_storage_mode_type" {
   description = "The storage mode type of the Recovery Services Vault"
   type        = string
   default     = "LocallyRedundant"
+  validation {
+    condition     = contains(["LocallyRedundant", "GeoRedundant", "ZoneRedundant"], var.rsv_storage_mode_type)
+    error_message = "rsv_storage_mode_type must be either 'LocallyRedundant', 'GeoRedundant', or 'ZoneRedundant'"
+  }
 }
 
 ### Cache Storage Account ###
@@ -231,11 +235,6 @@ variable "create_public_ip" {
   default     = false
 }
 
-variable "secure_boot_enabled" {
-  description = "Whether secure boot is enabled for the VMs"
-  type        = bool
-  default     = false
-}
 
 variable "vm_data_disk_configuration" {
   description = "Configuration for the data disk attached to the Windows VM"

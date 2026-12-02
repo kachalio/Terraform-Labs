@@ -16,6 +16,8 @@ crash.*.log
 # Sensitive variable files
 *.tfvars
 *.tfvars.json
+# Allow specific terraform.tfvars files in modules/labs
+!/modules/labs/*/terraform.tfvars 
 
 # Override files
 override.tf
