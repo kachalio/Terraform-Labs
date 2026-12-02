@@ -111,7 +111,7 @@ resource "azapi_resource" "vmwaresite" {
 resource "azapi_resource" "dependency_map" {
   schema_validation_enabled = false
   type                      = "Microsoft.DependencyMap/maps@2025-05-01-preview"
-  name                      = "${local.name_prefix}depmap"
+  name                      = "${substr(local.name_prefix, 0, 17)}depmap" # the maximum length for the name is 23 characters.  
   parent_id                 = azurerm_resource_group.rg.id
   location                  = azapi_resource.migrate_project.location
   #   tags                   = { MigrateProject = azapi_resource.migrate_project.name }
