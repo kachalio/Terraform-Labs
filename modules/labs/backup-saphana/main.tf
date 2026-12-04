@@ -19,6 +19,7 @@ module "source_network" {
   vnet_address_space = var.source_vnet_address_space
 
   security_rules_list = var.security_rules_list
+  create_nat_gateway = var.create_nat_gateway
 
   subnet_name             = var.source_subnet_name
   subnet_address_prefixes = var.source_subnet_address_prefixes
@@ -42,9 +43,11 @@ module "linux_vm" {
   subnet_id                       = module.source_network.subnet_id
   vm_admin_username               = var.vm_admin_username
   vm_admin_password               = var.vm_admin_password
+  create_public_ip                = var.create_public_ip
   linux_vm_image                  = var.linux_vm_image
   vm_os_disk_storage_account_type = var.linux_vm_os_disk_storage_account_type
-  create_public_ip                = var.create_public_ip
+  secure_boot_enabled               = var.secure_boot_enabled_linux
+  vm_data_disk_configuration          = var.vm_data_disk_configuration
 
   tags = {
     "DeployedByTerraform" = "YouBetcha"
@@ -68,7 +71,7 @@ set -Eeuo pipefail
 
 readonly INSTALL_DIR="/install"
 readonly DOWNLOAD_MANAGER_URL="https://d149oh3iywgk04.cloudfront.net/dwnldmgr/HANA2latest/HXEDownloadManager.jar"
-readonly JDK_URL="https://download.oracle.com/java/26/latest/jdk-26_linux-x64_bin.rpm"
+readonly JDK_URL="https://download.oracle.com/java/26/archive/jdk-26.0.2.1_linux-x64_bin.rpm"
 
 log() {
     printf '[INFO] %s\n' "$*"
@@ -135,7 +138,7 @@ main() {
     sudo ./setup_hxe.sh -b \
     --sid HXE \
     -i 90 \
-    --hostname "$(hostname -f)" \
+    --hostname "$(hostname -s)" \
     --skip_proxy \
     --master_pwd "${var.hana_master_password}"
 

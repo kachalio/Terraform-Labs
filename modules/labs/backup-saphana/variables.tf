@@ -8,7 +8,7 @@ variable "source_rg_name" {
 variable "source_location" {
   description = "The region of the source resource group"
   type        = string
-  default     = "eastus2"
+  default     = "westus2"
 }
 
 ### Virtual Network ###
@@ -29,6 +29,12 @@ variable "source_subnet_name" {
   description = "The name of the source subnet"
   type        = string
   default     = "default"
+}
+
+variable "create_nat_gateway" {
+  description = "Whether to create a NAT gateway for the subnets"
+  type        = bool
+  default     = false
 }
 
 variable "source_subnet_address_prefixes" {
@@ -137,84 +143,15 @@ variable "create_public_ip" {
   default     = false
 }
 
-### Linux VM ###
 
-variable "linux_vm_count" {
-  description = "The number of Linux VMs to create"
-  type        = number
-  default     = 1
+variable "vm_data_disk_configuration" {
+  description = "Configuration for the data disk attached to the Windows VM"
+  type = list(object({
+    storage_account_type = string
+    disk_size_gb         = number
+  }))
+  default = null
 }
-
-variable "linux_vm_name_prefix" {
-  description = "The prefix for the Linux VM name"
-  type        = string
-  default     = "lin-vm"
-}
-
-variable "vm_size" {
-  description = "The size of the virtual machine.  You will need a SKU with more than 8 GBs of Memory for HANA instances"
-  type        = string
-  default     = "Standard_D2s_v5"
-}
-
-variable "linux_vm_image" {
-  description = "The image reference for the Linux VM"
-  type = object({
-    publisher = string
-    offer     = string
-    sku       = string
-    version   = string
-  })
-  default = {
-    publisher = "SUSE"
-    offer     = "sles-15-sp5"
-    sku       = "gen2"
-    version   = "latest"
-  }
-}
-
-variable "linux_vm_os_disk_storage_account_type" {
-  description = "The storage account type for the Linux VM OS disk"
-  type        = string
-  default     = "Standard_LRS"
-}
-
-### Windows VM ###
-
-variable "windows_vm_name_prefix" {
-  description = "The prefix for the Windows VM name"
-  type        = string
-  default     = "win-vm"
-}
-
-variable "windows_vm_count" {
-  description = "The number of Windows VMs to create"
-  type        = number
-  default     = 0
-}
-
-variable "windows_vm_image" {
-  description = "The image reference for the Windows VM"
-  type = object({
-    publisher = string
-    offer     = string
-    sku       = string
-    version   = string
-  })
-  default = {
-    publisher = "MicrosoftWindowsServer"
-    offer     = "WindowsServer"
-    sku       = "2019-Datacenter"
-    version   = "latest"
-  }
-}
-
-variable "windows_vm_os_disk_storage_account_type" {
-  description = "The storage account type for the Windows VM OS disk"
-  type        = string
-  default     = "Standard_LRS"
-}
-
 
 ### HANA Stuff ###
 variable "hana_master_password" {
