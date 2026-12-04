@@ -77,13 +77,13 @@ variable "vm_firmware" {
 variable "vm_num_cpus" {
   description = "The number of virtual CPUs assigned to the VM"
   type        = number
-  default     = 2
+  default     = 4
 }
 
 variable "vm_memory" {
   description = "The memory assigned to the VM in MiB"
   type        = number
-  default     = 4096
+  default     = 8192
 }
 
 variable "vm_network_adapter_type" {

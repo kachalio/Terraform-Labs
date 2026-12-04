@@ -1,7 +1,7 @@
 variable "resource_group_name" {
   description = "The Resource Group where your project will be deployed."
   type        = string
-  default     = "Lab-Migrate-PE"
+  default     = "Lab-Migrate"
 }
 
 variable "resource_group_location" {
