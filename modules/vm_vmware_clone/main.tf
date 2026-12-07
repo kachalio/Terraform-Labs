@@ -87,7 +87,7 @@ resource "vsphere_virtual_machine" "vm" {
           admin_password = var.vm_admin_password
           auto_logon_count = 1
             auto_logon       = true
-            run_once_command_list = ["powershell.exe -Command \"Set-NetConnectionProfile -NetworkCategory 'Private'\""]
+            run_once_command_list = var.vm_customize_run_once_command_list
         }
       }
 

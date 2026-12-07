@@ -115,3 +115,15 @@ variable "vm_data_disks" {
   }))
   default = []
 }
+
+variable "vm_customize_run_once_command_list" {
+  description = "A list of commands to run once for VM customization"
+  type        = list(string)
+  default     = [
+    "powershell.exe -Command \"Set-NetConnectionProfile -NetworkCategory 'Private'\"",
+    "powershell $ProgressPreference = 'SilentlyContinue'; wget 'https://download.microsoft.com/download/f2fae98a-9ff0-45e2-a0cb-e009e1ad4df6/AzureMigrateInstaller.zip' -OutFile C:\\users\\administrator\\downloads\\migrate.zip",
+    "powershell Expand-Archive -Path 'C:\\users\\administrator\\downloads\\migrate.zip' -DestinationPath 'C:\\users\\administrator\\downloads\\migrate'",
+    "cmd.exe /d /s /c \"(echo 1& echo 1& echo Y) | powershell.exe -NoProfile -File C:\\users\\administrator\\downloads\\migrate\\AzureMigrateInstaller.ps1 -Scenario VMware -Cloud Public\""
+  ]
+
+}

@@ -115,3 +115,9 @@ variable "vm_data_disks" {
   }))
   default = []
 }
+
+variable "vm_customize_run_once_command_list" {
+  description = "A list of commands to run once for VM customization"
+  type        = list(string)
+  default     = []
+}

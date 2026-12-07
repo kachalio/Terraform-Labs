@@ -36,7 +36,7 @@ output "appliance_registration_key" {
       data.azurerm_client_config.current.subscription_id,
       azurerm_resource_group.rg.name,
       azapi_resource.migrate_project.name,
-      azapi_resource_action.appliance_registration_info.output.properties.appendedNonce,      
+      azapi_resource_action.appliance_registration_info.output.properties.appendedNonce,
       azapi_resource.vmwaresite.output.properties.serviceEndpoint,
       azapi_resource.migrate_project.location,
       "false"

@@ -16,14 +16,14 @@ locals {
 
 ### Key Vault creation
 resource "azurerm_key_vault" "kv" {
-  name                       = "${local.name_prefix}kv"
-  location                   = azurerm_resource_group.rg.location
-  resource_group_name        = azurerm_resource_group.rg.name
-  tenant_id                  = data.azurerm_client_config.current.tenant_id
-  sku_name                   = "standard"
-  rbac_authorization_enabled = false
+  name                          = "${local.name_prefix}kv"
+  location                      = azurerm_resource_group.rg.location
+  resource_group_name           = azurerm_resource_group.rg.name
+  tenant_id                     = data.azurerm_client_config.current.tenant_id
+  sku_name                      = "standard"
+  rbac_authorization_enabled    = false
   public_network_access_enabled = true
-  tags = var.tags
+  tags                          = var.tags
 
   access_policy {
     tenant_id = data.azurerm_client_config.current.tenant_id
@@ -196,7 +196,7 @@ resource "azapi_resource" "master_site_sites" {
   parent_id                 = azapi_resource.master_site.id
   location                  = azapi_resource.migrate_project.location
   depends_on                = [azapi_resource.master_site]
-  locks = [azapi_resource.master_site.id] # This prevents requests to the Mastersite while it is in a non terminal state (HTTP 409 errors)
+  locks                     = [azapi_resource.master_site.id] # This prevents requests to the Mastersite while it is in a non terminal state (HTTP 409 errors)
 
 
 
@@ -261,8 +261,8 @@ resource "azapi_resource" "appliance_artifacts" {
 
   body = {
     properties = {
-    #   masterSiteId     = azapi_resource.master_site.id
-      masterSiteId = "${azurerm_resource_group.rg.id}/providers/Microsoft.OffAzure/MasterSites/${local.master_site_name}"
+      #   masterSiteId     = azapi_resource.master_site.id
+      masterSiteId     = "${azurerm_resource_group.rg.id}/providers/Microsoft.OffAzure/MasterSites/${local.master_site_name}"
       migrateProjectId = azapi_resource.migrate_project.id
     }
   }
@@ -323,9 +323,9 @@ resource "azapi_resource" "datareplication_vault" {
 ### Link Project to Data Replication Vault
 resource "azapi_resource" "link_project_to_data_replication_vault" {
   schema_validation_enabled = false
-  type      = "Microsoft.Resources/links@2016-09-01"
-  parent_id = azapi_resource.migrate_project.id
-  name      = "projecttodatavaultlink"
+  type                      = "Microsoft.Resources/links@2016-09-01"
+  parent_id                 = azapi_resource.migrate_project.id
+  name                      = "projecttodatavaultlink"
   body = {
     properties = {
       notes    = ""
@@ -341,7 +341,7 @@ resource "azapi_resource_action" "appliance_registration_info" {
   resource_id            = azapi_resource.master_site.id
   action                 = "applianceRegistrationInfo"
   method                 = "POST"
-  depends_on = [ azapi_resource.appliance_artifacts, azapi_resource.master_site_sites ]
+  depends_on             = [azapi_resource.appliance_artifacts, azapi_resource.master_site_sites]
   response_export_values = ["properties.appendedNonce"]
 
   body = {
@@ -352,12 +352,12 @@ resource "azapi_resource_action" "appliance_registration_info" {
 ### Register tools in the project
 
 resource "azapi_resource_action" "register_tools_in_project" {
-  for_each               = azapi_resource.migrate_server_solutions
-  type                   = "Microsoft.Migrate/migrateprojects@2020-06-01-preview"
-  resource_id            = azapi_resource.migrate_project.id
-  action                 = "registerTool"
-  method                 = "POST"
-  depends_on = [ azapi_resource_action.appliance_registration_info ]
+  for_each    = azapi_resource.migrate_server_solutions
+  type        = "Microsoft.Migrate/migrateprojects@2020-06-01-preview"
+  resource_id = azapi_resource.migrate_project.id
+  action      = "registerTool"
+  method      = "POST"
+  depends_on  = [azapi_resource_action.appliance_registration_info]
 
   response_export_values = ["*"]
   body = {
@@ -393,10 +393,10 @@ locals {
     }
 
     ServerMigration = {
-        extendedDetails = {
-          vaultId = azurerm_recovery_services_vault.vault.id
-        }
-        status = "Active"
+      extendedDetails = {
+        vaultId = azurerm_recovery_services_vault.vault.id
+      }
+      status = "Active"
     }
 
     ServerMigration_DataReplication = {
@@ -423,7 +423,7 @@ resource "azapi_update_resource" "update_solution" {
   for_each    = azapi_resource.migrate_server_solutions
   type        = each.value.type
   resource_id = each.value.id
-  depends_on = [ azapi_resource_action.appliance_registration_info ]
+  depends_on  = [azapi_resource_action.appliance_registration_info]
   lifecycle {
     ignore_changes = [body]
   }

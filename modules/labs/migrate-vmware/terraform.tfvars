@@ -52,12 +52,12 @@ vsphere_user = ""
 vsphere_server = ""
 # The name of the vSphere datacenter
 # Required: replace null with a value before planning.
-vsphere_datacenter = ""
-vsphere_folder = null # The folder in which to place the cloned VM
-vsphere_datastore = "Datastore 2"
+vsphere_datacenter      = ""
+vsphere_folder          = null # The folder in which to place the cloned VM
+vsphere_datastore       = "Datastore 2"
 vsphere_compute_cluster = "ESXi"
-vsphere_network = "VM_Switch_Network"
-vsphere_template = "Windows-2025-Template"
+vsphere_network         = "VM_Switch_Network"
+vsphere_template        = "Windows-2025-Template"
 # vsphere_resource_pool = "Resources"
 
 ### VMware VM Config ###
@@ -73,4 +73,14 @@ vm_name = ""
 # vm_disk_size = null # defaults to template os disk size
 # vm_thin_provisioned = true
 # vm_data_disks = []
+vm_customize_run_once_command_list = [
+  "powershell.exe -Command \"Set-NetConnectionProfile -NetworkCategory 'Private'\"",
+  "powershell $ProgressPreference = 'SilentlyContinue'; wget 'https://download.microsoft.com/download/f2fae98a-9ff0-45e2-a0cb-e009e1ad4df6/AzureMigrateInstaller.zip' -OutFile C:\\users\\administrator\\downloads\\migrate.zip",
+  "powershell Expand-Archive -Path 'C:\\users\\administrator\\downloads\\migrate.zip' -DestinationPath 'C:\\users\\administrator\\downloads\\migrate'",
+  format(
+    "cmd.exe /d /s /c \"%s | powershell.exe -NoProfile -File C:\\users\\administrator\\downloads\\migrate\\AzureMigrateInstaller.ps1 -Scenario %s -Cloud Public\"",
+    var.winappvm_scenario == "VMware" ? "(echo 1& echo 1& echo Y)" : "(echo 1& echo Y)",
+    var.winappvm_scenario
+  )
+]
 
