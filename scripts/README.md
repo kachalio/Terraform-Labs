@@ -1,5 +1,41 @@
 # Guided Lab Deployment
 
+## Copy a Lab Template Without Deploying
+
+[New-LabEnvironment.ps1](New-LabEnvironment.ps1) discovers lab directories under
+`modules/labs` and copies the selected directory into `labs/<environment-name>`.
+It does not require Azure CLI or Terraform and does not run deployment commands.
+
+```powershell
+.\scripts\New-LabEnvironment.ps1
+.\scripts\New-LabEnvironment.ps1 -Lab a2a -EnvironmentName recovery-demo
+```
+
+PowerShell 7 or later is required. Omitted arguments are prompted for. Existing
+destinations are rejected, and environment names follow the lowercase 3-31
+character naming convention used by the original launcher. Invalid names show
+the requirements and prompt again, including names supplied through
+`-EnvironmentName`.
+
+The copy includes the template's existing `terraform.tfvars`, if present; no
+variable files or `terraform.tfvars.example` files are generated. Local Terraform
+module source paths are adjusted to keep shared dependencies pointing at this
+repository's modules and internal dependencies pointing at the copied files.
+The source template is not modified.
+
+Review the copied files before deploying. Templates without a variable file or
+root provider configuration still require you to supply those settings.
+Keep secrets out of committed templates. Infrastructure configuration is copied,
+but shared modules remain dependencies on this repository.
+
+Run the focused offline tests with:
+
+```powershell
+pwsh -NoProfile -File .\tests\powershell\New-LabEnvironment.Tests.ps1
+```
+
+## Original Deployment Wizard
+
 [New-Lab.ps1](New-Lab.ps1) lets users create an Azure lab without running
 Terraform commands themselves. Run it from a PowerShell terminal; Terraform
 still performs the infrastructure deployment behind the scenes.
