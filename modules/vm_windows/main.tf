@@ -90,3 +90,28 @@ resource "azurerm_virtual_machine_data_disk_attachment" "vm_data_disk_attachment
   lun                  = count.index
   caching              = "ReadWrite"
 }
+
+resource "azurerm_virtual_machine_extension" "auto_initialize_data_disks" {
+  count                      = length(azurerm_managed_disk.vm_data_disk) > 0 ? 1 : 0
+  name                       = "${var.vm_name}-online-and-initialize-data-disks"
+  virtual_machine_id         = azurerm_windows_virtual_machine.vm.id
+  publisher                  = "Microsoft.Compute"
+  type                       = "CustomScriptExtension"
+  type_handler_version       = "1.10"
+  auto_upgrade_minor_version = true
+
+  settings = jsonencode({
+    commandToExecute = "powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ${textencodebase64(file("${path.module}/scripts/Initialize-DataDisks.ps1"), "UTF-16LE")}"
+    # Changing this value reruns the extension after the disk attachments change.
+    timestamp = parseint(substr(sha256(jsonencode([
+      for attachment in azurerm_virtual_machine_data_disk_attachment.vm_data_disk_attachment : {
+        managed_disk_id = attachment.managed_disk_id
+        lun             = attachment.lun
+      }
+    ])), 0, 7), 16)
+  })
+
+  depends_on = [azurerm_virtual_machine_data_disk_attachment.vm_data_disk_attachment]
+
+  tags = var.tags
+}
