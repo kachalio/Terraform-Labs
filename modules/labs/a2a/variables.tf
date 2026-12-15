@@ -202,6 +202,10 @@ variable "cache_storage_name" {
   description = "The name of the cache storage account"
   type        = string
   default     = "tfasrcachestorage"
+  validation {
+    condition     = length(var.cache_storage_name) >= 3 && length(var.cache_storage_name) <= 24
+    error_message = "cache_storage_name must be between 3 and 24 characters"
+  }
 }
 
 variable "cache_storage_account_tier" {
